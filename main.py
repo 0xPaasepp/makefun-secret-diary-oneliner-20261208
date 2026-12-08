@@ -10,9 +10,24 @@ import os
 
 LINE = "My boss asks me to be honest, then keeps rewording the question until I agree, and calls that research."
 
+# Gate: the entry must be 1-200 characters, not only whitespace, and a
+# single line. Fail loudly instead of shipping an invalid entry.
+MAX_CHARS = 200
+
+
 def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+    if not LINE.strip():
+        raise SystemExit("entry must not be blank")
+    if not 1 <= len(LINE) <= MAX_CHARS:
+        raise SystemExit(
+            "entry is %d characters, violates the 1-%d character gate"
+            % (len(LINE), MAX_CHARS)
+        )
+    if "\n" in LINE:
+        raise SystemExit("entry must be a single line")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
 
 if __name__ == "__main__":
